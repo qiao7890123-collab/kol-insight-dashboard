@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2d">
+  <title>KOL 投放洞察 · 自助数据看板</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">K<span class="brand-spark">✦</span></span>
+        <div><strong>KOL 投放洞察</strong><small>自助数据看板</small></div>
+      </div>
+      <div class="topbar-actions">
+        <span id="dataBadge" class="data-badge">尚未导入数据</span>
+        <button class="button primary" type="button" data-nav="import">导入数据</button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="nav-caption">工作台</div>
+        <nav aria-label="看板导航">
+          <button type="button" class="nav-item active" data-nav="import"><span>↥</span> 数据导入</button>
+          <button type="button" class="nav-item" data-nav="overview"><span>◫</span> 表现总览</button>
+          <button type="button" class="nav-item" data-nav="profile"><span>◎</span> 达人档案</button>
+          <button type="button" class="nav-item" data-nav="promo"><span>◇</span> 促销专栏</button>
+          <button type="button" class="nav-item" data-nav="quality"><span>✓</span> 数据检查</button>
+        </nav>
+        <div class="sidebar-note"><strong>三步看结果</strong><br>上传文件 → 核对字段 → 分析合作表现<br><br>数据仅在当前浏览器中处理。刷新页面需重新导入。</div>
+      </aside>
+      <main id="mainContent">
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+        <section id="importPage" class="page">
+          <div class="page-head"><div><div class="eyebrow">01 · 准备数据</div><h1>把自己的投放数据变成可用的决策看板</h1><p>导入年度投放明细即可查看总览和达人档案；再导入促销表现与素材台账，就能分析促销阶段、合作素材数和视频表现。</p></div></div>
+          <div class="import-hero">
+            <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="选择或拖入数据文件">
+              <div class="drop-icon">↥</div><strong>拖入或选择数据文件</strong>
+              <p>支持多份 CSV / TSV / XLSX / XLSM；可以直接上传含多个工作表的 Excel 文件</p>
+              <button type="button" class="button primary" id="chooseFiles">选择文件</button>
+              <input id="fileInput" type="file" accept=".csv,.tsv,.xlsx,.xlsm" multiple hidden>
+            </div>
+            <div class="import-instructions">
+              <h2>需要准备什么？</h2>
+              <ol><li><strong>年度投放明细</strong><span>Cost、加购、达人、广告、产品等。用于总览和档案。</span></li>
+                <li><strong>素材台账</strong><span>视频链接或素材 ID、广告名、开始投放日期。用于合作次数和素材链接。</span></li>
+                <li><strong>促销表现</strong><span>PD / PF / BF 明细。用于促销专栏，可后续补充。</span></li></ol>
+              <p class="muted">Cost 和 Revenue 须统一为 USD。不同币种的数据需要先换算。</p>
+            </div>
+          </div>
+          <div class="panel" id="importStatusPanel"><div class="panel-head"><div><h2>已导入工作表</h2><p>自动识别后立即更新看板；识别错误可在这里改工作表类型和字段。</p></div><button type="button" class="button text" id="clearAll" hidden>清空全部</button></div><div id="sourceList" class="empty-state">还没有导入文件。也可以先用下方虚构示例体验。</div></div>
+          <div class="panel"><div class="panel-head"><div><h2>名称对应规则</h2><p>不同文件对同一产品、国家、达人或平台使用不同写法时，在这里补充；不会改动原文件。</p></div></div>
+            <label class="field-label" for="aliasInput">每行一条：字段: 原写法 = 统一写法</label>
+            <textarea id="aliasInput" rows="4" placeholder="产品: Model A Black = Model A&#10;国家: EN = UK"></textarea>
+            <div class="inline-actions"><button type="button" class="button secondary" id="applyAliases">应用规则</button><span class="muted">留空即可按原名称分析。</span></div>
+          </div>
+          <div class="panel"><div class="panel-head"><div><h2>先试一份示例</h2><p>示例人物、产品与金额均为虚构；可直接体验三个子看板。</p></div><button type="button" class="button secondary" id="loadDemo">载入虚构示例</button></div>
+            <div class="template-links"><a href="templates/年度投放模板.csv" download>年度投放模板 ↗</a><a href="templates/促销表现模板.csv" download>促销表现模板 ↗</a><a href="templates/素材台账模板.csv" download>素材台账模板 ↗</a><a href="templates/促销日历模板.csv" download>促销日历模板 ↗</a></div>
+          </div>
+        </section>
+        <section id="overviewPage" class="page" hidden>
+          <div class="page-head"><div><div class="eyebrow">02 · 表现总览</div><h1>按加购成本比较达人投放表现</h1><p>先看当前投放结果，再在相同条件下比较达人，最后定位具体素材。</p></div></div>
+          <div id="overviewFilters"></div><div id="overviewScope" class="scope-bar"></div><div id="overviewSummary"></div>
+          <div id="overviewRanking"></div><div id="overviewCreators"></div><div id="overviewMaterials"></div>
+        </section>
+        <section id="profilePage" class="page" hidden>
+          <div class="page-head"><div><div class="eyebrow">03 · 达人档案</div><h1>查看一位达人的合作与投放历史</h1><p>从合作素材、产品覆盖到每次投放，判断表现是否持续、适合在哪些产品继续合作。</p></div></div>
+          <div id="profilePicker"></div><div id="profileFilters"></div><div id="profileScope" class="scope-bar"></div>
+          <div id="profileSummary"></div><div id="profileProducts"></div><div id="profileBreakdown"></div>
+        </section>
+        <section id="promoPage" class="page" hidden>
+          <div class="page-head"><div><div class="eyebrow">04 · 促销专栏</div><h1>比较促销阶段及素材表现</h1><p>比较同一促销跨年或同年不同促销的结果，并把促销期素材与其全周期表现连起来看。</p></div></div>
+          <div id="promoFilters"></div><div id="promoScope" class="scope-bar"></div><div id="promoSummary"></div>
+          <div id="promoCompare"></div><div id="promoMaterials"></div>
+        </section>
+        <section id="qualityPage" class="page" hidden>
+          <div class="page-head"><div><div class="eyebrow">05 · 数据检查</div><h1>先确认数据，再使用结论</h1><p>查看已读取的表、无法统计的原因、素材关联情况和全部指标口径。</p></div></div>
+          <div id="qualityContent"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="drawerLayer" class="drawer-layer" hidden><div class="drawer-backdrop" data-close-drawer></div><aside class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><div class="drawer-head"><div><div class="eyebrow">素材详情</div><h2 id="drawerTitle"></h2><p id="drawerSubtitle"></p></div><button class="icon-button" type="button" data-close-drawer aria-label="关闭详情">×</button></div><div id="drawerContent" class="drawer-content"></div></aside></div>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="src/parser.js"></script>
+  <script src="src/model.js"></script>
+  <script src="src/demo.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
